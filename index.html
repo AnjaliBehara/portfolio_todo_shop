@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Anjali's Full Project</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background:cadetblue;
+      color: #333;
+    }
+
+    header {
+      background: #222222;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    nav a {
+      color:aqua;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+
+    section {
+      padding: 2rem;
+      max-width: 900px;
+      margin: auto;
+      background:lightcoral;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+
+    h2 {
+      border-bottom: 2px solid #eee;
+      padding-bottom: 5px;
+      margin-bottom: 1rem;
+    }
+
+    /* To-Do App */
+    .todo input, .todo button {
+      padding: 10px;
+      margin: 5px 0;
+    }
+
+    ul#taskList li {
+      list-style: none;
+      margin: 5px 0;
+      padding: 8px;
+      background: #efefef;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Product Filter */
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .product {
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      nav a {
+        display: block;
+        margin: 8px 0;
+      }
+
+      .filters {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Anjali Behara</h1>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+      <a href="#todo">To-Do</a>
+      <a href="#shop">Product Page</a>
+    </nav>
+  </header>
+
+  <!-- 🔹 About Section -->
+  <section id="about">
+    <h2>About Me</h2>
+    <p>I am a passionate developer skilled in HTML, CSS, JavaScript, and interactive web design. This page showcases all my frontend knowledge in one place and also web development.</p>
+  </section>
+
+  <!-- 🔹 Projects Section -->
+  <section id="projects">
+    <h2>Projects</h2>
+    <ul>
+      <li>Portfolio Website</li>
+      <li>To-Do List App</li>
+      <li>Product Listing Page with Filter & Sort</li>
+    </ul>
+  </section>
+
+  <!-- 🔹 Contact Section -->
+  <section id="contact">
+    <h2>Contact</h2>
+    <form onsubmit="event.preventDefault(); alert('Message sent!');">
+      <input type="text" placeholder="Your Name" required><br>
+      <input type="email" placeholder="Your Email" required><br>
+      <textarea placeholder="Your Message" required></textarea><br>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- 🔹 To-Do App Section -->
+  <section id="todo">
+    <h2>To-Do List App</h2>
+    <div class="todo">
+      <input type="text" id="taskInput" placeholder="Enter a task" />
+      <button onclick="addTask()">Add Task</button>
+      <ul id="taskList"></ul>
+    </div>
+  </section>
+
+  <!-- 🔹 Product Listing Section -->
+  <section id="shop">
+    <h2>Product Listing</h2>
+    <div class="filters">
+      <select id="categoryFilter" onchange="filterProducts()">
+        <option value="">All Categories</option>
+        <option value="electronics">Electronics</option>
+        <option value="clothing">Clothing</option>
+      </select>
+
+      <select id="sortOption" onchange="filterProducts()">
+        <option value="">Sort By</option>
+        <option value="priceAsc">Price ↑</option>
+        <option value="priceDesc">Price ↓</option>
+        <option value="ratingDesc">Rating ↓</option>
+      </select>
+    </div>
+
+    <div id="productContainer"></div>
+  </section>
+
+  <!-- JavaScript Section -->
+  <script>
+    // ✅ To-Do List
+    function loadTasks() {
+      const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.textContent = task;
+        const btn = document.createElement("button");
+        btn.textContent = "❌";
+        btn.onclick = () => deleteTask(index);
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      if (input.value.trim()) {
+        tasks.push(input.value);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        input.value = "";
+        loadTasks();
+      }
+    }
+
+    function deleteTask(index) {
+      const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.splice(index, 1);
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      loadTasks();
+    }
+
+    loadTasks();
+
+    // ✅ Product Listing with Filter + Sort
+    const products = [
+      { name: "Laptop", category: "electronics", price: 50000, rating: 4.5 },
+      { name: "T-Shirt", category: "clothing", price: 500, rating: 4.2 },
+      { name: "Headphones", category: "electronics", price: 1500, rating: 4.8 },
+      { name: "Jeans", category: "clothing", price: 1200, rating: 4.0 }
+    ];
+
+    function filterProducts() {
+      const category = document.getElementById("categoryFilter").value;
+      const sort = document.getElementById("sortOption").value;
+      let filtered = [...products];
+
+      if (category) {
+        filtered = filtered.filter(p => p.category === category);
+      }
+
+      if (sort === "priceAsc") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sort === "priceDesc") {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sort === "ratingDesc") {
+        filtered.sort((a, b) => b.rating - a.rating);
+      }
+
+      const container = document.getElementById("productContainer");
+      container.innerHTML = "";
+      filtered.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <strong>${p.name}</strong><br>
+          ₹${p.price} | ⭐ ${p.rating} <br>
+          <small>${p.category}</small>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    filterProducts();
+  </script>
+</body>
+</html>
